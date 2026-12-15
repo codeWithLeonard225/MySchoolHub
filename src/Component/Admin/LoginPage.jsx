@@ -59,6 +59,7 @@ const LoginPage = () => {
       case "GMSSprefert4": return "/GMSSprefert4";
       case "GMSSprefert5": return "/GMSSprefert5";
       case "GMSSextra": return "/GMSSextra";
+      case "AnniWalch": return "/AnniWalch";
       default: return "/";
     }
   };

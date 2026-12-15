@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import AdminPanel from "./Component/Admin/AdminPanel";
 import LoginPage from "./Component/Admin/LoginPage";
 import Gov from "./Component/Admin/Gov";
+import AnniWalch from "./Component/Admin/AnniWalch";
 import GovJunior from "./Component/Admin/GovJunior";
 import FeesDashboard from "./Component/Dashboard/FeesDsahboard";
 import { AuthProvider } from "./Component/Security/AuthContext";
@@ -79,6 +80,14 @@ function App() {
             element={
               <ProtectedRoute role="admin">
                 <Gov/>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/AnniWalch"
+            element={
+              <ProtectedRoute role="admin">
+                <AnniWalch/>
               </ProtectedRoute>
             }
           />

@@ -412,6 +412,7 @@ const AdminForm = () => {
                             <option value="GMSSprefert4">GMSSprefert4</option>
                             <option value="GMSSprefert5">GMSSprefert5</option>
                             <option value="GMSSextra">GMSSextra</option>
+                            <option value="AnniWalch">AnniWalch</option>
                           
                         </select>
                     </div>

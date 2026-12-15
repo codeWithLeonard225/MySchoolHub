@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo } from "react";
 import CameraCapture from "../CaptureCamera/CameraCapture";
 import CloudinaryImageUploader from "../CaptureCamera/CloudinaryImageUploader";
+import CloudinaryResultUploader from "../CaptureCamera/CloudinaryResultUploader";
+
 import { toast } from "react-toastify";
 import { db } from "../../../firebase";
 
@@ -87,6 +89,9 @@ const Registration = () => {
         userPhoto: null,
         userPublicId: null,
         pupilType: "",
+        nationalResultPhoto: null,
+nationalResultPublicId: null,
+aggregate: "",
         // Use the consolidated ID here
         schoolId: currentSchoolId,
     });
@@ -337,8 +342,6 @@ const Registration = () => {
         return newId;
     };
 
-   
-
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -363,6 +366,22 @@ const Registration = () => {
 
         toast.success("Pupil photo uploaded successfully!");
     };
+
+    // Handle National Result Photo Upload
+const handleNationalResultUploadSuccess = (url, publicId) => {
+    if (!url) {
+        toast.error("National result uploaded but no image URL was returned.");
+        return;
+    }
+
+    setFormData((prev) => ({
+        ...prev,
+        nationalResultPhoto: url,
+        nationalResultPublicId: publicId,
+    }));
+
+    toast.success("National result photo uploaded successfully!");
+};
 
     const handleCameraCapture = async (base64Data) => {
         setIsUploading(true);
@@ -416,10 +435,6 @@ const Registration = () => {
             setShowCamera(false);
         }
     };
-
-
-
-
    
 const handleSubmit = async (e) => {
     e.preventDefault();
@@ -469,6 +484,9 @@ const handleSubmit = async (e) => {
             userPublicId: formData.userPublicId,
             pupilType: formData.pupilType,
             schoolId: formData.schoolId,
+            nationalResultPhotoUrl: formData.nationalResultPhoto,
+nationalResultPublicId: formData.nationalResultPublicId,
+aggregate: formData.aggregate,
         };
 
         if (formData.id) {
@@ -525,6 +543,9 @@ const handleSubmit = async (e) => {
             userPublicId: null,
             feesCategory: "Continue",
             schoolId: currentSchoolId,
+            nationalResultPhoto: null,
+nationalResultPublicId: null,
+aggregate: "",
         });
 
         setHasSetDefaultType(false);
@@ -607,6 +628,9 @@ const handleDelete = async (id, studentName) => {
             schoolId: user.schoolId || "",
             feesCategory: user.feesCategory || "",
             pupilType: user.pupilType || "", // ✅ Added pupilType
+            nationalResultPhoto: user.nationalResultPhotoUrl || null,
+nationalResultPublicId: user.nationalResultPublicId || null,
+aggregate: user.aggregate || "",
         });
         toast.info(`Editing student: ${user.studentName}`);
     };
@@ -929,6 +953,21 @@ const handleDelete = async (id, studentName) => {
                             </p>
                         )}
                     </div>
+                    <div className="flex-1">
+    <label className="block mb-2 font-medium text-sm">
+        Aggregate
+    </label>
+
+    <input
+        type="number"
+        name="aggregate"
+        value={formData.aggregate}
+        onChange={handleInputChange}
+        placeholder="Enter aggregate"
+        min="0"
+        className="w-full p-2 border rounded-lg"
+    />
+</div>
                 </div>
 
                 <div className="flex flex-col md:flex-row md:space-x-4">
@@ -997,6 +1036,8 @@ const handleDelete = async (id, studentName) => {
                         )}
                     </div>
 
+                    
+
                     <CloudinaryImageUploader
                         folder={`SchoolAppPupils/${formData.schoolId || "UnknownSchool"}/${formData.class || "UnassignedClass"}/${formData.studentID || "UnknownPupil"}`}
                         onUploadSuccess={handleUploadSuccess}
@@ -1019,6 +1060,57 @@ const handleDelete = async (id, studentName) => {
                         </div>
                     )}
                 </div>
+
+                {/* --- NATIONAL RESULT PHOTO UPLOAD --- */}
+<div className="flex flex-col items-center mb-4 border-t pt-4">
+
+    <label className="mb-2 font-medium text-sm">
+        National Result Photo
+    </label>
+
+    <div className="border-4 border-dashed w-full max-w-sm h-56 flex items-center justify-center bg-gray-50 mb-3 rounded-lg overflow-hidden">
+
+        {formData.nationalResultPhoto ? (
+            <img
+                src={formData.nationalResultPhoto}
+                alt="National Examination Result"
+                className="w-full h-full object-contain"
+            />
+        ) : (
+            <span className="text-gray-500 text-sm text-center px-4">
+                National Examination Result
+                <br />
+                Upload Result Slip
+            </span>
+        )}
+
+    </div>
+
+    <CloudinaryResultUploader
+        folder={`SchoolAppPupils/${formData.schoolId || "UnknownSchool"}/${formData.class || "UnassignedClass"}/${formData.studentID || "UnknownPupil"}/NationalResult`}
+        onUploadSuccess={handleNationalResultUploadSuccess}
+        onUploadStart={() => setIsUploading(true)}
+        onUploadProgress={setUploadProgress}
+        onUploadComplete={() => setIsUploading(false)}
+    />
+
+    {formData.nationalResultPhoto && (
+        <button
+            type="button"
+            onClick={() =>
+                setFormData(prev => ({
+                    ...prev,
+                    nationalResultPhoto: null,
+                    nationalResultPublicId: null,
+                }))
+            }
+            className="text-red-600 text-sm mt-2 hover:underline"
+        >
+            Remove National Result Photo
+        </button>
+    )}
+
+</div>
 
                 <button type="submit" disabled={isSubmitting || isUploading} className="w-full bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700 transition disabled:bg-gray-400">
                     {isSubmitting ? "Submitting..." : formData.id ? "Update Student" : "Submit"}
